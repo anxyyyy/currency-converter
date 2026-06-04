@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конвертер валют</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        /* Кастомные переменные для неонового стиля и тем */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0A0F1E 0%, #1A1235 100%);
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #FFFFFF;
+            --text-muted: #94A3B8;
+            --neon-primary: #00E5FF;
+            --neon-secondary: #7B61FF;
+            --shadow-neon: 0 0 20px rgba(0, 229, 255, 0.3), 0 0 40px rgba(123, 97, 255, 0.2);
+            --shadow-btn: 0 0 15px rgba(0, 229, 255, 0.5);
+            --input-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        .light {
+            --bg-gradient: linear-gradient(135deg, #F0F4F8 0%, #E2E8F0 100%);
+            --card-bg: rgba(255, 255, 255, 0.6);
+            --card-border: rgba(0, 0, 0, 0.05);
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --neon-primary: #00B4D8;
+            --neon-secondary: #6366F1;
+            --shadow-neon: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-btn: 0 4px 14px rgba(0, 180, 216, 0.4);
+            --input-bg: rgba(0, 0, 0, 0.03);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            transition: background 0.5s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* Анимированные фоновые круги */
+        .blur-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.4;
+            animation: float 8s ease-in-out infinite alternate;
+        }
+        .circle-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--neon-primary);
+            top: 15%;
+            left: 15%;
+        }
+        .circle-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--neon-secondary);
+            bottom: 15%;
+            right: 15%;
+            animation-delay: -4s;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            100% { transform: translateY(30px) scale(1.1); }
+        }
+
+        /* Эффект Glassmorphism */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 25px;
+            box-shadow: var(--shadow-neon);
+            transition: all 0.5s ease;
+        }
+
+        /* Кастомные элементы интерфейса */
+        .neon-btn {
+            background: linear-gradient(90deg, var(--neon-primary), var(--neon-secondary));
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .neon-btn:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-btn);
+        }
+
+        .custom-input, .custom-select {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            transition: all 0.3s ease;
+        }
+        .custom-input:focus, .custom-select:focus {
+            outline: none;
+            border-color: var(--neon-primary);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+        }
+
+        /* Анимация плавного появления результата */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .text-muted-custom { color: var(--text-muted); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 relative">
+
+    <div class="blur-circle circle-1"></div>
+    <div class="blur-circle circle-2"></div>
+
+    <button id="themeToggle" class="absolute top-6 right-6 p-3 rounded-full glass-card cursor-pointer hover:scale-110 transition-transform z-10 text-xl">
+        🌙
+    </button>
+
+    <main class="w-full max-w-lg z-10">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold tracking-tight mb-2 bg-gradient-to-r from-[#00E5FF] to-[#7B61FF] bg-clip-text text-transparent">
+                Конвертер валют
+            </h1>
+            <p class="text-base text-muted-custom font-medium">
+                Быстро переводи деньги между валютами
+            </p>
+        </header>
+
+        <section class="glass-card p-6 sm:p-8 w-full mb-6">
+            <div class="space-y-6">
+                
+                <div>
+                    <label for="amount" class="block text-sm font-semibold mb-2 text-muted-custom">Сумма</label>
+                    <input type="number" id="amount" value="100" placeholder="Введите сумму..." 
+                           class="custom-input w-full px-4 py-3 rounded-xl text-lg font-medium">
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <div class="w-full">
+                        <label for="fromCurrency" class="block text-sm font-semibold mb-2 text-muted-custom">Из</label>
+                        <select id="fromCurrency" class="custom-select w-full px-4 py-3 rounded-xl text-base font-medium cursor-pointer">
+                            </select>
+                    </div>
+
+                    <button id="swapBtn" class="mt-6 p-3 rounded-xl glass-card text-xl hover:text-[#00E5FF] active:scale-95 transition-all cursor-pointer" title="Поменять валюты местами">
+                        ⇄
+                    </button>
+
+                    <div class="w-full">
+                        <label for="toCurrency" class="block text-sm font-semibold mb-2 text-muted-custom">В</label>
+                        <select id="toCurrency" class="custom-select w-full px-4 py-3 rounded-xl text-base font-medium cursor-pointer">
+                            </select>
+                    </div>
+                </div>
+
+                <button id="convertBtn" class="neon-btn w-full py-4 rounded-xl text-white font-bold text-lg cursor-pointer shadow-lg">
+                    Конвертировать
+                </button>
+
+                <div id="resultBlock" class="hidden text-center p-4 bg-white/5 rounded-xl border border-white/5">
+                    <p class="text-sm text-muted-custom mb-1">Результат конвертации</p>
+                    <div id="resultText" class="text-2xl font-bold tracking-wide"></div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="glass-card p-5 w-full">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-muted-custom mb-3 flex items-center gap-2">
+                <span>⏱️</span> История операций
+            </h3>
+            <ul id="historyList" class="space-y-2 text-sm font-medium">
+                <li class="text-muted-custom italic text-center py-2 opacity-60">История пока пуста</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <script>
+        // Резервные курсы на случай, если пропадет интернет
+        let exchangeRates = { USD: 1, EUR: 0.87, RUB: 79, TJS: 10.3, KZT: 515 };
+
+        const currencyNames = {
+            USD: 'Доллар США',
+            EUR: 'Евро',
+            RUB: 'Российский рубль',
+            TJS: 'Таджикский сомони',
+            KZT: 'Казахстанский тенге'
+        };
+
+        let history = [];
+
+        const amountInput = document.getElementById('amount');
+        const fromSelect = document.getElementById('fromCurrency');
+        const toSelect = document.getElementById('toCurrency');
+        const convertBtn = document.getElementById('convertBtn');
+        const swapBtn = document.getElementById('swapBtn');
+        const resultBlock = document.getElementById('resultBlock');
+        const resultText = document.getElementById('resultText');
+        const historyList = document.getElementById('historyList');
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+
+        function initSelects() {
+            Object.keys(exchangeRates).forEach(code => {
+                const optFrom = new Option(`${code} — ${currencyNames[code]}`, code);
+                const optTo = new Option(`${code} — ${currencyNames[code]}`, code);
+                fromSelect.add(optFrom);
+                toSelect.add(optTo);
+            });
+            fromSelect.value = 'USD';
+            toSelect.value = 'TJS';
+        }
+
+        // Автоматическое получение свежих курсов из сети
+        async function loadLiveRates() {
+            try {
+                const response = await fetch('https://open.er-api.com/v6/latest/USD');
+                if (!response.ok) throw new Error('Ошибка сети');
+                const data = await response.json();
+                
+                Object.keys(exchangeRates).forEach(code => {
+                    if (data.rates[code]) {
+                        exchangeRates[code] = data.rates[code];
+                    }
+                });
+                console.log("Курсы успешно обновлены:", exchangeRates);
+            } catch (error) {
+                console.error("Не удалось загрузить свежие курсы, используются резервные:", error);
+            }
+        }
+
+        function performConversion() {
+            const amount = parseFloat(amountInput.value);
+            if (isNaN(amount) || amount <= 0) {
+                alert('Пожалуйста, введите корректную сумму.');
+                return;
+            }
+
+            const from = fromSelect.value;
+            const to = toSelect.value;
+
+            const result = amount * (exchangeRates[to] / exchangeRates[from]);
+            const formattedResult = result.toFixed(2);
+            const outputString = `${amount} ${from} = ${formattedResult} ${to}`;
+
+            resultText.innerText = outputString;
+            resultBlock.classList.remove('hidden');
+            resultBlock.classList.remove('fade-in');
+            void resultBlock.offsetWidth; 
+            resultBlock.classList.add('fade-in');
+
+            updateHistory(`${amount} ${from} → ${formattedResult} ${to}`);
+        }
+
+        function updateHistory(record) {
+            history.unshift(record);
+            if (history.length > 5) history.pop();
+
+            historyList.innerHTML = '';
+            history.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center py-2 border-b border-white/5 last:border-0 fade-in';
+                li.innerHTML = `
+                    <span class="text-sm font-semibold">${item.split('→')[0]}</span>
+                    <span class="text-[#00E5FF] font-bold">→ ${item.split('→')[1]}</span>
+                `;
+                historyList.appendChild(li);
+            });
+        }
+
+        function swapCurrencies() {
+            const temp = fromSelect.value;
+            fromSelect.value = toSelect.value;
+            toSelect.value = temp;
+            if (!resultBlock.classList.contains('hidden')) performConversion();
+        }
+
+        function toggleTheme() {
+            if (htmlElement.classList.contains('dark')) {
+                htmlElement.classList.remove('dark');
+                htmlElement.classList.add('light');
+                themeToggle.innerText = '☀️';
+            } else {
+                htmlElement.classList.remove('light');
+                htmlElement.classList.add('dark');
+                themeToggle.innerText = '🌙';
+            }
+        }
+
+        convertBtn.addEventListener('click', performConversion);
+        swapBtn.addEventListener('click', swapCurrencies);
+        themeToggle.addEventListener('click', toggleTheme);
+        amountInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') performConversion(); });
+
+        initSelects();
+        loadLiveRates();
+    </script>
+</body>
+</html>
